@@ -64,14 +64,14 @@ class AsusRouterClient:
         self._last_good_data.clear()
         self._consecutive_failures = 0
 
-    def check_lock_status(self) -> int:
+    def check_lock_status(self, force: bool = False) -> int:
         now = time.time()
         if now < self.lock_until:
             self.lock_seconds = max(0, int(self.lock_until - now))
             return self.lock_seconds
 
-        # Only probe Main_Login.asp if we were previously locked
-        if self.lock_seconds <= 0 and not self.is_authenticated:
+        # Only probe Main_Login.asp if we were previously locked or forced
+        if not force and self.lock_seconds <= 0 and not self.is_authenticated:
             return 0
 
         try:
@@ -81,22 +81,26 @@ class AsusRouterClient:
                 info_text = m.group(1).strip("'\"")
                 status_match = re.search(r'"error_status":\s*([0-9]+)', info_text)
                 err_status = int(status_match.group(1)) if status_match else 0
-                # In Asuswrt: error_status == 7 means the account is temporarily locked!
-                if err_status == 7:
+                # In Asuswrt: error_status 7, 10, or 11 means the account is temporarily locked / cooldown!
+                if err_status in (7, 10, 11):
                     lt_match = re.search(r'"lock_time":\s*(-?[0-9]+)', info_text)
-                    if lt_match:
-                        lt = int(lt_match.group(1))
-                        self.lock_seconds = max(0, lt)
-                        if self.lock_seconds > 0:
-                            self.lock_until = time.time() + self.lock_seconds
+                    lt = int(lt_match.group(1)) if lt_match else 60
+                    self.lock_seconds = max(0, lt)
+                    if self.lock_seconds > 0:
+                        self.lock_until = time.time() + self.lock_seconds + 2
                         return self.lock_seconds
+                    # If lock_time <= 0 with error_status 10, wait 3s cooldown without infinite loop
+                    if err_status == 10:
+                        self.lock_seconds = 3
+                        self.lock_until = time.time() + 3
+                        return 3
         except Exception:
             pass
         self.lock_seconds = 0
         return 0
 
     def login_web(self) -> bool:
-        if not self.username or not self.password:
+        if not self.username or not self.password or self.auth_error:
             return False
 
         locked = self.check_lock_status()
@@ -135,10 +139,19 @@ class AsusRouterClient:
                 allow_redirects=False
             )
             
-            # Check for error in response
-            if '"error_status": 3' in resp.text:
-                self.auth_error = True
-                return False
+            # Check for error_status in response (handles string or int: "3", 3, "10", 10, etc.)
+            err_match = re.search(r'"error_status"\s*:\s*"?([0-9]+)"?', resp.text)
+            if err_match:
+                err_code = int(err_match.group(1))
+                if err_code == 3:
+                    self.auth_error = True
+                    return False
+                if err_code in (7, 10, 11):
+                    self.check_lock_status(force=True)
+                    if self.lock_seconds <= 0:
+                        self.lock_seconds = 60
+                        self.lock_until = time.time() + 62
+                    return False
 
             token = resp.cookies.get("asus_token") or self.session.cookies.get("asus_token")
             if not token and "asus_token" in resp.text:

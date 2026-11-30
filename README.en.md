@@ -4,7 +4,7 @@
   <a href="README.md">🇧🇷 Português</a> | <b>🇺🇸 English</b>
 </p>
 
-[![Release](https://img.shields.io/badge/Release-v1.0.0-blue.svg)](https://github.com/Emertels/ASUS-Network-Monitor/releases)
+[![Release](https://img.shields.io/badge/Release-v1.1.1-blue.svg)](https://github.com/Emertels/ASUS-Network-Monitor/releases)
 [![Python Version](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![GUI Framework](https://img.shields.io/badge/GUI-PyQt6-green.svg)](https://riverbankcomputing.com/software/pyqt/)
 [![Android](https://img.shields.io/badge/Android-Kotlin%20%2F%20Compose-3DDC84.svg)](https://developer.android.com/jetpack/compose)
@@ -134,8 +134,8 @@ Both the Windows and Android applications are natively localized in **15 languag
 
 ### 📦 Standalone Portable Packages
 Visit the official [**Releases page**](https://github.com/Emertels/ASUS-Network-Monitor/releases) to download compiled binaries:
-- **Windows (PC):** Download `ASUS_Network_Monitor_v1.0.0_Portable.exe` (self-contained, no installation or Python required).
-- **Android (Smartphone/Tablet):** Download `ASUS_Network_Monitor_v1.0.0.apk` and install on your device.
+- **Windows (PC):** Download `ASUS_Network_Monitor_v1.1.1_Portable.exe` (self-contained, no installation or Python required).
+- **Android (Smartphone/Tablet):** Download `ASUS_Network_Monitor_v1.1.1.apk` and install on your device.
 
 ### 🐍 Running from Source (Python)
 For developers wishing to run from source or contribute:

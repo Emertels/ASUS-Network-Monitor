@@ -45,7 +45,7 @@ DEFAULT_CONFIG = {
     # System startup & general settings
     "start_with_windows": False,
     "startup_mode": "normal",  # "normal", "minimized", "widget"
-    "minimize_to_tray_on_close": True,
+    "minimize_to_tray_on_close": False,
     "notify_on_minimize": True,
     "center_on_open": True,
     "show_tray_icon": True,
@@ -91,7 +91,7 @@ DEFAULT_CONFIG = {
 def load_config() -> dict:
     if os.path.exists(CONFIG_FILE):
         try:
-            with open(CONFIG_FILE, "r", encoding="utf-8") as f:
+            with open(CONFIG_FILE, "r", encoding="utf-8-sig") as f:
                 data = json.load(f)
                 return {**DEFAULT_CONFIG, **data}
         except Exception:
@@ -131,7 +131,7 @@ def clear_all_data() -> dict:
         "language": "pt_BR",
         "start_with_windows": False,
         "startup_mode": "normal",
-        "minimize_to_tray_on_close": True,
+        "minimize_to_tray_on_close": False,
         "center_on_open": True,
         "show_tray_icon": True,
         "thermal_alerts_enabled": True,

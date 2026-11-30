@@ -1,6 +1,6 @@
 """
 ASUS ROG Thermal Monitor - PyQt6 Desktop Dashboard & Floating HUD Widget
-Version: 1.0.0
+Version: 1.1.1
 Supports Asuswrt-Merlin and Official Stock ASUSWRT firmware.
 Multi-language support (10 languages) & Draggable/Pinnable Floating Widget.
 Includes Per-Router Connected Client Devices List (2.4G / 5G / 6G / LAN),
@@ -550,7 +550,7 @@ class RouterCardWidget(QFrame):
         try:
             if hasattr(self, '_active_toast') and self._active_toast:
                 self._active_toast.close()
-            self._active_toast = RogToastNotification(title, message, is_alert, self)
+            self._active_toast = RogToastNotification(title, message, is_alert, None)
             self._active_toast.show()
         except Exception:
             pass
@@ -2264,7 +2264,7 @@ class FloatingMiniWidget(QWidget):
         try:
             if hasattr(self, '_active_toast') and self._active_toast:
                 self._active_toast.close()
-            self._active_toast = RogToastNotification(title, message, is_alert, self)
+            self._active_toast = RogToastNotification(title, message, is_alert, None)
             self._active_toast.show()
         except Exception:
             pass
@@ -3053,7 +3053,7 @@ class SettingsDialog(QDialog):
 
         self.setWindowTitle(t("settings_title", self.lang))
         self.setFixedSize(580, 620)
-        self.setStyleSheet(ROG_STYLE)
+        self.setStyleSheet(ROG_STYLE + "\nQMainWindow, QWidget#mainCentralWidget { background: transparent; }")
         self.setWindowModality(Qt.WindowModality.NonModal)
         self.setWindowFlags(self.windowFlags() | Qt.WindowType.WindowStaysOnTopHint)
         apply_dark_titlebar(int(dlg_id := self.winId()))
@@ -3075,7 +3075,7 @@ class SettingsDialog(QDialog):
         try:
             if hasattr(self, '_active_toast') and self._active_toast:
                 self._active_toast.close()
-            self._active_toast = RogToastNotification(title, message, is_alert, self)
+            self._active_toast = RogToastNotification(title, message, is_alert, None)
             self._active_toast.show()
         except Exception:
             pass
@@ -4048,7 +4048,10 @@ class MainWindow(QMainWindow):
         self.config = load_config()
         self.lang = self.config.get("language", "pt_BR")
 
-        self.setWindowTitle("ASUS Network Monitor 1.0.0")
+        self.setWindowTitle("ASUS Network Monitor 1.1.1")
+        self.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.Window)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        self._drag_pos = None
         self.cards_per_row = self.config.get("cards_per_row", 2)
         screen = QApplication.primaryScreen()
         avail = screen.availableGeometry() if screen else None
@@ -4060,7 +4063,7 @@ class MainWindow(QMainWindow):
         target_w = min(preferred_w, avail.width() - 40) if avail else preferred_w
         target_h = min(840, avail.height() - 60) if avail else 800
         self.resize(target_w, target_h)
-        self.setStyleSheet(ROG_STYLE)
+        self.setStyleSheet(ROG_STYLE + "\nQMainWindow, QWidget#mainCentralWidget { background: transparent; }")
 
         # Center on screen
         self.center_on_screen()
@@ -4076,8 +4079,6 @@ class MainWindow(QMainWindow):
         self.init_clients()
         self.init_ui()
         self.init_tray()
-
-        apply_dark_titlebar(int(self.winId()))
 
         # Live 1-second timer for second-hand precision
         self.sec_timer = QTimer(self)
@@ -4224,7 +4225,7 @@ class MainWindow(QMainWindow):
         try:
             if hasattr(self, '_active_toast') and self._active_toast:
                 self._active_toast.close()
-            self._active_toast = RogToastNotification(title, message, is_alert, self)
+            self._active_toast = RogToastNotification(title, message, is_alert, None)
             self._active_toast.show()
         except Exception:
             pass
@@ -4232,8 +4233,22 @@ class MainWindow(QMainWindow):
     def init_ui(self):
         central = QWidget()
         central.setObjectName("centralWidget")
+        central = QWidget()
+        central.setObjectName("mainCentralWidget")
         self.setCentralWidget(central)
-        main_layout = QVBoxLayout(central)
+        outer_layout = QVBoxLayout(central)
+        outer_layout.setContentsMargins(0, 0, 0, 0)
+        self.outer_frame = QFrame()
+        self.outer_frame.setObjectName("mainOuterFrame")
+        self.outer_frame.setStyleSheet("""
+            QFrame#mainOuterFrame {
+                background-color: #0b0d14;
+                border: 1px solid #1f2a45;
+                border-radius: 14px;
+            }
+        """)
+        outer_layout.addWidget(self.outer_frame)
+        main_layout = QVBoxLayout(self.outer_frame)
         main_layout.setContentsMargins(18, 14, 18, 14)
         main_layout.setSpacing(12)
 
@@ -4304,6 +4319,52 @@ class MainWindow(QMainWindow):
         self.btn_settings.clicked.connect(self.open_settings_dialog)
         top_bar.addWidget(self.btn_settings)
 
+        # Custom Window Controls (Minimize, Maximize/Restore, Close)
+        win_ctrl_style = """
+            QPushButton {
+                background: transparent;
+                color: #7b8ba5;
+                border: 1px solid transparent;
+                border-radius: 6px;
+                font-size: 13px;
+                font-weight: bold;
+            }
+            QPushButton:hover {
+                background: rgba(0, 240, 255, 0.15);
+                color: #00f0ff;
+            }
+        """
+        btn_min = QPushButton("—")
+        btn_min.setFixedSize(28, 28)
+        btn_min.setStyleSheet(win_ctrl_style)
+        btn_min.clicked.connect(self.showMinimized)
+        top_bar.addWidget(btn_min)
+
+        btn_max = QPushButton("□")
+        btn_max.setFixedSize(28, 28)
+        btn_max.setStyleSheet(win_ctrl_style)
+        btn_max.clicked.connect(self._toggle_max_restore)
+        top_bar.addWidget(btn_max)
+
+        btn_close = QPushButton("✕")
+        btn_close.setFixedSize(28, 28)
+        btn_close.setStyleSheet("""
+            QPushButton {
+                background: transparent;
+                color: #7b8ba5;
+                border: 1px solid transparent;
+                border-radius: 6px;
+                font-size: 13px;
+                font-weight: bold;
+            }
+            QPushButton:hover {
+                background: rgba(255, 51, 102, 0.25);
+                color: #ff3366;
+            }
+        """)
+        btn_close.clicked.connect(self.close)
+        top_bar.addWidget(btn_close)
+
         main_layout.addLayout(top_bar)
 
         # Scroll Area for Router Cards & Embedded Guide
@@ -4356,6 +4417,7 @@ class MainWindow(QMainWindow):
         self.relayout_cards()
 
         self.scroll.setWidget(self.scroll_content)
+        QTimer.singleShot(50, self._adjust_window_to_content)
         main_layout.addWidget(self.scroll)
 
         # Bottom Bar
@@ -4394,9 +4456,40 @@ class MainWindow(QMainWindow):
         """
         return base + author_block
 
+    def _toggle_max_restore(self):
+        if self.isMaximized():
+            self.showNormal()
+        else:
+            self.showMaximized()
+
+    def mousePressEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton and event.position().y() <= 72:
+            self._drag_pos = event.globalPosition().toPoint() - self.frameGeometry().topLeft()
+            event.accept()
+
+    def mouseMoveEvent(self, event):
+        if self._drag_pos is not None and event.buttons() & Qt.MouseButton.LeftButton:
+            self.move(event.globalPosition().toPoint() - self._drag_pos)
+            event.accept()
+
+    def mouseReleaseEvent(self, event):
+        self._drag_pos = None
+
+    def _adjust_window_to_content(self):
+        if self.isMaximized():
+            return
+        self.scroll_content.adjustSize()
+        screen = QApplication.primaryScreen()
+        max_h = (screen.availableGeometry().height() - 60) if screen else 860
+        # Header + Bottom Bar + Margins (~135px) + scroll content height
+        content_h = self.scroll_content.sizeHint().height()
+        target_h = min(max_h, max(480, content_h + 145))
+        self.resize(self.width(), target_h)
+
     def toggle_guide(self):
         vis = not self.guide_browser.isVisible()
         self.guide_browser.setVisible(vis)
+        QTimer.singleShot(10, self._adjust_window_to_content)
 
     def on_language_changed(self):
         new_lang = self.combo_lang.currentData()
@@ -4524,9 +4617,16 @@ class MainWindow(QMainWindow):
             self.show_normal_window()
 
     def exit_app(self):
+        if hasattr(self, "timer") and self.timer:
+            self.timer.stop()
+        if hasattr(self, "sec_timer") and self.sec_timer:
+            self.sec_timer.stop()
+        if hasattr(self, "floating_widget") and self.floating_widget:
+            self.floating_widget.close()
         if hasattr(self, "tray") and self.tray:
             self.tray.hide()
-        QApplication.instance().quit()
+        self.hide()
+        QApplication.instance().exit(0)
 
     def closeEvent(self, event):
         show_tray = self.config.get("show_tray_icon", True)
@@ -4541,7 +4641,7 @@ class MainWindow(QMainWindow):
             if self.config.get("notify_on_minimize", True):
                 self.show_toast(
                     "ASUS Network Monitor",
-                    "Monitoring remains active in background in the system tray.",
+                    t("notify_minimize_body", self.lang),
                     is_alert=False
                 )
         else:
@@ -4700,7 +4800,10 @@ class MainWindow(QMainWindow):
     def trigger_refresh(self, manual: bool = False):
         """Immediately triggers refresh without blocking. Silent in background, visual in manual."""
         if self.worker and self.worker.isRunning():
+            if manual:
+                self._pending_manual_refresh = True
             return
+        self._pending_manual_refresh = False
         if manual:
             self.lbl_updated.setText(t("status_syncing", self.lang))
             if hasattr(self, "btn_refresh"):
@@ -4928,6 +5031,9 @@ class MainWindow(QMainWindow):
                                 break
     
             self.floating_widget.update_data(results, aimesh_topo_nodes=aimesh_topo_nodes, primary_ip=primary_ip)
+            if getattr(self, "_pending_manual_refresh", False):
+                self._pending_manual_refresh = False
+                QTimer.singleShot(50, lambda: self.trigger_refresh(manual=True))
         except Exception as e:
             import traceback
             try:
@@ -5003,7 +5109,7 @@ class MainWindow(QMainWindow):
         """Opens modular, compact non-blocking credentials window."""
         dlg = QDialog(self)
         dlg.setWindowTitle(t("creds_title", self.lang))
-        dlg.setFixedSize(380, 235)
+        dlg.setFixedSize(380, 290)
         dlg.setStyleSheet(ROG_STYLE)
         dlg.setWindowModality(Qt.WindowModality.NonModal)
         apply_dark_titlebar(int(dlg.winId()))
@@ -5016,6 +5122,15 @@ class MainWindow(QMainWindow):
         lbl_info.setWordWrap(True)
         lbl_info.setStyleSheet("color: #9cb1cb; font-size: 11px;")
         layout.addWidget(lbl_info)
+
+        current_routers = self.config.get("routers", [])
+        default_ip = current_routers[0]["ip"] if current_routers else "192.168.1.1"
+        lbl_ip = QLabel("IP:" if self.lang.startswith("pt") else "Router IP:")
+        lbl_ip.setStyleSheet("color: #e0e6ed; font-size: 11px; font-weight: bold;")
+        layout.addWidget(lbl_ip)
+        txt_ip = QLineEdit(default_ip)
+        txt_ip.setStyleSheet("background-color: #191f33; border: 1px solid #232c47; color: white; padding: 5px; border-radius: 4px; font-size: 11px;")
+        layout.addWidget(txt_ip)
 
         lbl_u = QLabel(t("creds_user", self.lang))
         lbl_u.setStyleSheet("color: #e0e6ed; font-size: 11px; font-weight: bold;")
@@ -5083,13 +5198,38 @@ class MainWindow(QMainWindow):
             dlg.close()
 
         def on_save():
+            new_ip = txt_ip.text().strip()
+            if new_ip:
+                routers_list = self.config.get("routers", [])
+                if not routers_list:
+                    routers_list = [{"ip": new_ip, "role_key": "role_main", "default_name_key": "default_name_main", "custom_name": "", "enabled": True}]
+                    self.config["routers"] = routers_list
+                elif routers_list[0].get("ip") != new_ip:
+                    old_ip = routers_list[0].get("ip")
+                    routers_list[0]["ip"] = new_ip
+                    if old_ip in self.cards:
+                        old_card = self.cards.pop(old_ip)
+                        old_card.deleteLater()
+                    card = RouterCardWidget(
+                        ip=new_ip,
+                        role_key=routers_list[0].get("role_key", "role_main"),
+                        default_name_key=routers_list[0].get("default_name_key", "default_name_main"),
+                        custom_name=routers_list[0].get("custom_name", ""),
+                        lang=self.lang,
+                        config=self.config
+                    )
+                    card.led_toggle_requested.connect(self.handle_led_toggle)
+                    card.reboot_requested.connect(self.handle_reboot_requested)
+                    self.cards[new_ip] = card
+                    self.relayout_cards()
+
             self.config["username"] = txt_user.text().strip()
             self.config["password"] = txt_pwd.text().strip()
             save_config(self.config)
             self.init_clients()
             for client in self.clients.values():
                 client.reset_state()
-            self.trigger_refresh()
+            self.trigger_refresh(manual=True)
             dlg.close()
 
         btn_clear_creds.clicked.connect(on_clear_creds)
@@ -5278,7 +5418,7 @@ if __name__ == "__main__":
     if mutex and last_err == ERROR_ALREADY_EXISTS:
         # Another instance is already running! Bring existing window to front and terminate duplicate
         user32 = ctypes.windll.user32
-        hwnd = user32.FindWindowW(None, "ASUS Network Monitor 1.0.0")
+        hwnd = user32.FindWindowW(None, "ASUS Network Monitor 1.1.1")
         if hwnd:
             user32.ShowWindow(hwnd, 9)  # SW_RESTORE
             user32.SetForegroundWindow(hwnd)
@@ -5293,7 +5433,7 @@ if __name__ == "__main__":
         if window.config.get("notify_on_minimize", True):
             window.show_toast(
                 "ASUS Network Monitor",
-                "Monitoring remains active in background in the system tray.",
+                t("notify_minimize_body", window.lang),
                 is_alert=False
             )
     elif mode == "widget":
