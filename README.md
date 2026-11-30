@@ -23,6 +23,10 @@ Um monitor de rede e diagnóstico térmico em tempo real moderno, leve e portát
   <img src="assets/preview_widget_settings.png" alt="Configurações do Sistema & Mini-Widget Flutuante" width="85%">
 </p>
 
+<p align="center">
+  <img src="assets/preview_apk.png" alt="Versão Android (APK) — Monitoramento Mobile em Tempo Real" width="42%">
+</p>
+
 ---
 
 ## ✨ Principais Funcionalidades

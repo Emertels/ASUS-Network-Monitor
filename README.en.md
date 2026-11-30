@@ -23,6 +23,10 @@ A modern, lightweight, and portable real-time network and thermal diagnostics mo
   <img src="assets/preview_widget_settings.png" alt="System Settings & Floating Mini-Widget" width="85%">
 </p>
 
+<p align="center">
+  <img src="assets/preview_apk.png" alt="Android Companion App (APK) — Real-Time Mobile Monitoring" width="42%">
+</p>
+
 ---
 
 ## ✨ Key Features
