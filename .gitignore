@@ -1,0 +1,19 @@
+# Configs with personal credentials/IPs
+config.json
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.spec
+build/
+dist/
+venv/
+.venv/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

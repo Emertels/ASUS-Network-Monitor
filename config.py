@@ -1,0 +1,211 @@
+"""
+Configuration Manager for ASUS Router Thermal Monitor
+"""
+
+import json
+import os
+import sys
+
+try:
+    import winreg
+except ImportError:
+    winreg = None
+
+CONFIG_FILE = os.path.join(os.path.dirname(__file__), "config.json")
+APP_REG_NAME = "ASUS_ROG_Thermal_Monitor"
+RUN_REG_PATH = r"Software\Microsoft\Windows\CurrentVersion\Run"
+
+from asus_scanner import get_default_gateway
+
+DEFAULT_CONFIG = {
+    "username": "admin",
+    "password": "",
+    "refresh_seconds": 1,
+    "theme": "rog_dark",
+    "widget_mode": False,
+    "widget_position": None,
+    "routers": [
+        {
+            "ip": "192.168.1.23",
+            "role_key": "role_main",
+            "default_name_key": "default_name_main",
+            "custom_name": "",
+            "enabled": True
+        },
+        {
+            "ip": "192.168.1.223",
+            "role_key": "role_node",
+            "default_name_key": "default_name_node",
+            "custom_name": "",
+            "enabled": True
+        }
+    ],
+    "language": "pt_BR",
+    # System startup & general settings
+    "start_with_windows": False,
+    "startup_mode": "normal",  # "normal", "minimized", "widget"
+    "minimize_to_tray_on_close": True,
+    "notify_on_minimize": True,
+    "center_on_open": True,
+    "show_tray_icon": True,
+    "thermal_alerts_enabled": True,
+    "thermal_alert_threshold": 70,
+    "thermal_alert_frequency": "1h",  # "1h" (a cada hora), "24h" (uma vez por dia), or "once" (uma única vez)
+    "alert_cpu_enabled": True,
+    "alert_cpu_threshold": 70,
+    "alert_wifi2_enabled": True,
+    "alert_wifi2_threshold": 60,
+    "alert_wifi5_enabled": True,
+    "alert_wifi5_threshold": 60,
+    "show_mac": True,
+    "show_wan": True,
+    "show_mesh_signal": True,
+    "show_tooltips": True,
+    "show_ssid": True,
+    "show_usb_model": True,
+    "show_router_role": True,
+    "show_clients": True,
+    "temperature_unit": "C",  # "C" or "F"
+    "cards_per_row": 2,  # 2 (Grade / Lado a lado - Padrão), 1 (Lista / Um embaixo do outro)
+    # Floating Mini-Widget customizations
+    "widget_width": 340,  # 340 (Padrão ROG), 380 (Compacto), 430 (Expandido)
+    "widget_show_border": True,
+    "widget_show_temps": True,
+    "widget_show_bars": True,
+    "widget_show_alias": True,
+    "widget_show_ip": True,  # Show router IP on widget (controlled via Settings)
+    "widget_show_usb": False,  # Show connected USB devices on widget (controlled via Settings)
+    "widget_usb_layout": "stacked",  # "stacked" (Um embaixo do outro - Padrão) or "side_by_side" (Lado a Lado)
+    "widget_ip_masked": False,  # Masked dots vs revealed IP toggle state on widget
+    "widget_header_collapsed": False,  # Auto-hide / collapse widget controls header bar
+    "widget_show_header_tooltips": True,  # Show tooltips on top-right action buttons of the widget
+    "widget_show_telemetry_tooltips": False,  # Show tooltips on widget telemetry (Temps, RAM, CPU)
+    "widget_show_individual_cores": False,  # Show individual CPU cores on widget (Core 1, Core 2...)
+    "widget_opacity": 95,
+    "widget_always_on_top": True,
+    "widget_behind_windows": False,
+    "widget_remember_pos": True
+}
+
+def load_config() -> dict:
+    if os.path.exists(CONFIG_FILE):
+        try:
+            with open(CONFIG_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                return {**DEFAULT_CONFIG, **data}
+        except Exception:
+            pass
+    return DEFAULT_CONFIG.copy()
+
+def save_config(config: dict) -> None:
+    try:
+        with open(CONFIG_FILE, "w", encoding="utf-8") as f:
+            json.dump(config, f, indent=4, ensure_ascii=False)
+    except Exception as e:
+        print(f"Error saving config: {e}")
+
+def clear_all_data() -> dict:
+    """Completely wipes saved username, password, cached routers and session state, resetting to active gateway."""
+    try:
+        gw = get_default_gateway()
+    except Exception:
+        gw = "192.168.1.23"
+    
+    reset_data = {
+        "username": "",
+        "password": "",
+        "refresh_seconds": 1,
+        "theme": "rog_dark",
+        "widget_mode": False,
+        "widget_position": None,
+        "routers": [
+            {
+                "ip": gw,
+                "role_key": "role_main",
+                "default_name_key": "default_name_main",
+                "custom_name": "",
+                "enabled": True
+            }
+        ],
+        "language": "pt_BR",
+        "start_with_windows": False,
+        "startup_mode": "normal",
+        "minimize_to_tray_on_close": True,
+        "center_on_open": True,
+        "show_tray_icon": True,
+        "thermal_alerts_enabled": True,
+        "thermal_alert_threshold": 70,
+        "thermal_alert_frequency": "1h",
+        "alert_cpu_enabled": True,
+        "alert_cpu_threshold": 70,
+        "alert_wifi2_enabled": True,
+        "alert_wifi2_threshold": 60,
+        "alert_wifi5_enabled": True,
+        "alert_wifi5_threshold": 60,
+        "show_mac": True,
+    "show_wan": True,
+    "show_mesh_signal": True,
+    "show_tooltips": True,
+        "show_ssid": True,
+        "show_usb_model": True,
+        "show_router_role": True,
+        "show_clients": True,
+        "temperature_unit": "C",
+        "cards_per_row": 2,
+        "widget_width": 340,
+        "widget_show_border": True,
+        "widget_show_temps": True,
+        "widget_show_bars": True,
+        "widget_show_alias": True,
+        "widget_show_ip": True,
+        "widget_show_usb": False,
+        "widget_usb_layout": "stacked",
+        "widget_header_collapsed": False,
+        "widget_show_header_tooltips": True,
+        "widget_show_telemetry_tooltips": False,
+        "widget_show_individual_cores": False,
+        "widget_opacity": 95,
+        "widget_always_on_top": True,
+        "widget_remember_pos": True
+    }
+    set_windows_autostart(False)
+    save_config(reset_data)
+    return reset_data
+
+def set_windows_autostart(enable: bool) -> bool:
+    """Enables or disables Windows Startup via HKCU CurrentVersion\\Run."""
+    if winreg is None:
+        return False
+    try:
+        key = winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_REG_PATH, 0, winreg.KEY_SET_VALUE | winreg.KEY_READ)
+        if enable:
+            main_script = os.path.abspath(os.path.join(os.path.dirname(__file__), "ui_main.py"))
+            py_exe = sys.executable.replace("python.exe", "pythonw.exe")
+            if not os.path.exists(py_exe):
+                py_exe = sys.executable
+            cmd = f'"{py_exe}" "{main_script}"'
+            winreg.SetValueEx(key, APP_REG_NAME, 0, winreg.REG_SZ, cmd)
+        else:
+            try:
+                winreg.DeleteValue(key, APP_REG_NAME)
+            except FileNotFoundError:
+                pass
+        winreg.CloseKey(key)
+        return True
+    except Exception as e:
+        print(f"Error setting registry autostart: {e}")
+        return False
+
+def is_windows_autostart() -> bool:
+    """Checks whether the application is registered to start with Windows."""
+    if winreg is None:
+        return False
+    try:
+        key = winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_REG_PATH, 0, winreg.KEY_READ)
+        val, _ = winreg.QueryValueEx(key, APP_REG_NAME)
+        winreg.CloseKey(key)
+        return bool(val)
+    except FileNotFoundError:
+        return False
+    except Exception:
+        return False
