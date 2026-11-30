@@ -1,6 +1,6 @@
 """
 ASUS ROG Thermal Monitor - PyQt6 Desktop Dashboard & Floating HUD Widget
-Version: 1.1.1
+Version: 1.0.0
 Supports Asuswrt-Merlin and Official Stock ASUSWRT firmware.
 Multi-language support (10 languages) & Draggable/Pinnable Floating Widget.
 Includes Per-Router Connected Client Devices List (2.4G / 5G / 6G / LAN),
@@ -4048,7 +4048,7 @@ class MainWindow(QMainWindow):
         self.config = load_config()
         self.lang = self.config.get("language", "pt_BR")
 
-        self.setWindowTitle("ASUS Network Monitor 1.1.1")
+        self.setWindowTitle("ASUS Network Monitor 1.0.0")
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.Window)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self._drag_pos = None
@@ -5418,7 +5418,7 @@ if __name__ == "__main__":
     if mutex and last_err == ERROR_ALREADY_EXISTS:
         # Another instance is already running! Bring existing window to front and terminate duplicate
         user32 = ctypes.windll.user32
-        hwnd = user32.FindWindowW(None, "ASUS Network Monitor 1.1.1")
+        hwnd = user32.FindWindowW(None, "ASUS Network Monitor 1.0.0")
         if hwnd:
             user32.ShowWindow(hwnd, 9)  # SW_RESTORE
             user32.SetForegroundWindow(hwnd)
