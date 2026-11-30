@@ -1,4 +1,4 @@
-# ⚡ ASUS Network Monitor
+# ⚡ ASUS Network Monitor — Network & Thermal Telemetry for ASUS Routers
 
 <p align="center">
   <a href="README.md">🇧🇷 Português</a> | <b>🇺🇸 English</b>
@@ -13,7 +13,7 @@
 [![License](https://img.shields.io/badge/License-MIT-brightgreen.svg)](LICENSE)
 [![OS](https://img.shields.io/badge/OS-Windows%2010%20%2F%2011%20%7C%20Android-0078D6.svg)](https://www.microsoft.com/windows)
 
-A modern, lightweight, and portable real-time network and thermal diagnostics monitor for **Windows (PC)** and **Android (APK)**, built for **ASUS** routers (RT-AC, RT-AX, ROG, TUF Gaming) running stock **Asuswrt** or **Asuswrt-Merlin**, with full **AiMesh** node support.
+A modern, lightweight, and portable real-time network and thermal diagnostics monitor for **Windows (PC)** and **Android (APK)**, built for **ASUS** routers (RT-AC, RT-AX, ROG Rapture, TUF Gaming, ZenWiFi) running stock **Asuswrt** or **Asuswrt-Merlin**, with full dynamic **AiMesh** node support.
 
 <p align="center">
   <img src="assets/preview_dashboard.png" alt="ASUS Network Monitor Main Dashboard" width="95%">
@@ -29,49 +29,190 @@ A modern, lightweight, and portable real-time network and thermal diagnostics mo
 
 ---
 
+## 📋 Table of Contents
+
+1. [About the Project](#-about-the-project)
+2. [Key Features](#-key-features)
+3. [Router & Firmware Compatibility](#-router--firmware-compatibility)
+4. [Floating ROG Thermal Mini-Widget](#-floating-rog-thermal-mini-widget)
+5. [15 Native Languages](#-15-native-languages)
+6. [Installation & Usage](#-installation--usage)
+7. [Project Structure](#-project-structure)
+8. [Legal Disclaimer](#-legal-disclaimer)
+9. [License](#-license)
+10. [About the Author](#-about-the-author)
+
+---
+
+## 🌟 About the Project
+
+**ASUS Network Monitor** was designed for PC enthusiasts, gamers, and network administrators who want to keep tabs on their ASUS router and AiMesh nodes directly from the Windows Desktop or an Android phone, without having to repeatedly log in to the heavy web browser interface.
+
+Sporting an aesthetic inspired by the **ROG (Republic of Gamers)** design language, the app provides real-time telemetry, automated network topology discovery, physical port inspection, accurate per-band client breakdown, and fast hardware controls.
+
+---
+
 ## ✨ Key Features
 
-- **🌡️ Real-Time Thermal Telemetry:** Monitor **CPU (SoC)** and **Wi-Fi 2.4 GHz / 5 GHz / 6 GHz** radio temperatures in °C or °F with configurable thermal alerts.
-- **🕸️ Full AiMesh Support:** Automatic detection of the primary router and all connected AiMesh nodes, displaying Mesh link signal strength, uptime, per-core CPU load, and RAM usage.
-- **📱 Accurate Connected Devices Breakdown:** Expandable list of all connected clients with hostname, IP, MAC, RSSI (dBm), and color-coded band badges (**2.4G** amber, **5G** cyan, **6G** purple, **LAN Cable** green).
-- **🔌 Ethernet Ports & USB:** Instant link speed detection for **WAN / LAN** ports and connected **USB 2.0 / 3.0** storage devices.
-- **🪟 Floating Mini-Widget (PC):** Compact HUD mode that can stay always-on-top or pinned **behind windows** on your desktop, with opacity slider and optional neon border.
-- **💡 Direct Hardware Controls:** Toggle router/node **LEDs** on or off and perform safe remote **reboots**.
-- **🌍 15 Native Languages:** English, Portuguese (BR/PT), Spanish, French, German, Italian, Russian, Turkish, Simplified Chinese, Japanese, Korean, Hindi, Indonesian, and Arabic.
-- **📲 Android Companion App (APK):** Native Kotlin + Jetpack Compose app with full feature parity.
+- **🌡️ Real-Time Thermal Telemetry:**
+  - Continuous tracking of **CPU (SoC)** and **Wi-Fi 2.4 GHz**, **5 GHz**, and **6 GHz** radio temperatures.
+  - Displays in **°C** or **°F** with customizable high-temperature threshold alerts.
+- **🕸️ Full AiMesh Topology Support:**
+  - Automatic discovery and live telemetry of the primary router and all connected AiMesh satellite nodes.
+  - View Mesh link signal strength (dBm), system uptime, RAM consumption, and per-core CPU load for each node individually.
+- **📱 Accurate Connected Clients Breakdown:**
+  - Detailed client table with hostname, IP address, MAC address, and Wi-Fi signal level.
+  - Color-coded connection tags: **2.4 GHz** (amber), **5 GHz** (cyan), **6 GHz** (purple), and **LAN Cable** (green).
+  - Unified deduplicated client counter across root router and mesh nodes.
+- **🔌 Ethernet Port & USB Monitoring:**
+  - Real-time link diagnostics for physical **WAN** and **LAN** ports (negotiated link speed: 100 Mbps, 1 Gbps, 2.5 Gbps).
+  - Storage drive and modem detection on **USB 2.0 / 3.0** ports.
+- **🪟 Floating Mini-Widget (ROG Thermal HUD):**
+  - Ultra-compact desktop HUD widget displaying temperatures and CPU/RAM load.
+  - Choose between **Always on Top** or pinned **Behind Windows** directly onto desktop wallpaper.
+  - Collapsible controls header, smooth opacity slider, and optional neon accent border.
+- **💡 Direct Hardware Controls:**
+  - Instant 1-click toggle to turn all router/node **status LEDs** on or off.
+  - Safe remote **reboot** with confirmation dialog.
+- **🌍 15 Native Languages:**
+  - Complete native translation across all screens, dialogs, context menus, and tooltips.
+- **📲 Native Android Companion App (APK):**
+  - Built with **Kotlin + Jetpack Compose**, delivering the same dark theme, smoothness, and complete feature parity.
+
+---
+
+## 📡 Router & Firmware Compatibility
+
+| Line / Model | Thermal Telemetry (CPU/Wi-Fi) | AiMesh Support | LED Control | Remote Reboot |
+| :--- | :---: | :---: | :---: | :---: |
+| **ASUS RT-AC Series (RT-AC68U, RT-AC86U, RT-AC88U, etc.)** | ✅ Supported | ✅ Supported | ✅ Supported | ✅ Supported |
+| **ASUS RT-AX / Wi-Fi 6 Series (RT-AX58U, RT-AX86U, RT-AX88U, etc.)** | ✅ Supported | ✅ Supported | ✅ Supported | ✅ Supported |
+| **ROG Rapture Series (GT-AC5300, GT-AX11000, GT-AXE16000, etc.)** | ✅ Supported | ✅ Supported | ✅ Supported | ✅ Supported |
+| **TUF Gaming Series (TUF-AX3000, TUF-AX5400, etc.)** | ✅ Supported | ✅ Supported | ✅ Supported | ✅ Supported |
+| **ZenWiFi Series (XT8, XD4, ET8, etc.)** | ✅ Supported | ✅ Supported | ✅ Supported | ✅ Supported |
+| **Stock Asuswrt Firmware** | ✅ Supported | ✅ Supported | ✅ Supported | ✅ Supported |
+| **Asuswrt-Merlin Firmware** | ✅ Supported (Advanced) | ✅ Supported | ✅ Supported | ✅ Supported |
+
+---
+
+## 🪟 Floating ROG Thermal Mini-Widget
+
+The Mini-Widget is tailored for unobtrusive monitoring during gaming, streaming, or daily system use:
+
+- **Collapse Controls Mode:** A single click on the arrow toggle collapses the top header and keeps only thermal and load bars visible.
+- **Desktop HUD Mode:** Pin the widget behind standard application windows so it sits nicely over your wallpaper without stealing focus.
+- **Opacity Slider:** 20% to 100% smooth transparency control to fit your desktop aesthetic.
+- **Neon Accent:** Subtle cyan/neon glow border for quick readability on dark backgrounds.
+
+---
+
+## 🌐 15 Native Languages
+
+Both the Windows and Android applications are natively localized in **15 languages**:
+
+| Language | Code | Windows Platform | Android Platform |
+| :--- | :---: | :---: | :---: |
+| 🇧🇷 **Português (Brasil)** | `pt-BR` | ✅ Native | ✅ Native |
+| 🇵🇹 **Português (Portugal)** | `pt-PT` | ✅ Native | ✅ Native |
+| 🇺🇸 **English** | `en` | ✅ Native | ✅ Native |
+| 🇪🇸 **Español** | `es` | ✅ Native | ✅ Native |
+| 🇫🇷 **Français** | `fr` | ✅ Native | ✅ Native |
+| 🇩🇪 **Deutsch** | `de` | ✅ Native | ✅ Native |
+| 🇮🇹 **Italiano** | `it` | ✅ Native | ✅ Native |
+| 🇷🇺 **Русский** | `ru` | ✅ Native | ✅ Native |
+| 🇹🇷 **Türkçe** | `tr` | ✅ Native | ✅ Native |
+| 🇨🇳 **简体中文** | `zh-CN` | ✅ Native | ✅ Native |
+| 🇯🇵 **日本語** | `ja` | ✅ Native | ✅ Native |
+| 🇰🇷 **한국어** | `ko` | ✅ Native | ✅ Native |
+| 🇮🇳 **हिन्दी** | `hi` | ✅ Native | ✅ Native |
+| 🇮🇩 **Bahasa Indonesia** | `id` | ✅ Native | ✅ Native |
+| 🇸🇦 **العربية** | `ar` | ✅ Native | ✅ Native |
 
 ---
 
 ## 🚀 Installation & Usage
 
-### 📦 Portable Release (Recommended)
-1. Go to [**Releases**](https://github.com/Emertels/ASUS-Network-Monitor/releases) and download:
-   - **Windows:** `ASUS_Network_Monitor_v1.0.0_Portable.exe` (no installation required).
-   - **Android:** `ASUS_Network_Monitor_v1.0.0.apk`.
+### 📦 Standalone Portable Packages
+Visit the official [**Releases page**](https://github.com/Emertels/ASUS-Network-Monitor/releases) to download compiled binaries:
+- **Windows (PC):** Download `ASUS_Network_Monitor_v1.0.0_Portable.exe` (self-contained, no installation or Python required).
+- **Android (Smartphone/Tablet):** Download `ASUS_Network_Monitor_v1.0.0.apk` and install on your device.
 
 ### 🐍 Running from Source (Python)
-```bash
-git clone https://github.com/Emertels/ASUS-Network-Monitor.git
-cd ASUS-Network-Monitor
-pip install -r requirements.txt
-python ui_main.py
+For developers wishing to run from source or contribute:
+
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/Emertels/ASUS-Network-Monitor.git
+   cd ASUS-Network-Monitor
+   ```
+2. Install Python dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+3. Run the application:
+   ```bash
+   python ui_main.py
+   ```
+
+---
+
+## 📁 Project Structure
+
+```text
+ASUS-Network-Monitor/
+├── assets/                 # Screenshots, logos, and UI graphics
+├── asus_client.py          # Asuswrt / Merlin API HTTP communication client
+├── asus_scanner.py         # Subnet and router auto-discovery worker
+├── ui_main.py              # Main PyQt6 interface and ROG Thermal Mini-Widget
+├── config.py               # Settings manager and validation module
+├── i18n.py                 # Localization dictionary covering all 15 languages
+├── config.example.json     # Clean configuration template
+├── requirements.txt        # Python dependency manifest (PyQt6, requests, etc.)
+├── LICENSE                 # MIT Open-Source License
+├── README.md               # Portuguese project documentation
+└── README.en.md            # English project documentation and technical details
 ```
 
 ---
 
 ## ⚠️ Legal Disclaimer
 
-This application is an independent open-source community project and **is NOT affiliated with, sponsored by, or endorsed by ASUSTeK Computer Inc. (ASUS)**. ASUS, ROG, Asuswrt, and AiMesh are registered trademarks of their respective owners.
+This application is an independent open-source community project and **is NOT affiliated with, sponsored by, or endorsed by ASUSTeK Computer Inc. (ASUS)**. ASUS, ROG (Republic of Gamers), TUF Gaming, Asuswrt, and AiMesh are registered trademarks of their respective owners.
+
+---
+
+## 📄 License
+
+Distributed under the **MIT** license. See the [LICENSE](LICENSE) file for more details.
 
 ---
 
 ## 👨‍💻 About the Author
 
-Developed and maintained by **Emerson Teles** (**Emertels**).
+Developed and maintained by **Emerson Teles** (known in the community as **Emertels**).
 
-Technology, gaming, systems maintenance, and software localization enthusiast. Focused on practical utilities, productivity tools, intelligent PowerShell automation, and complete technical localization solutions.
+Technology enthusiast, computer hardware & systems enthusiast, gamer, and software localization/translator for Brazilian Portuguese (PT-BR). Developer focused on practical utilities, productivity software, intelligent PowerShell automations, and complete technical localization solutions bringing modern tools to the community.
 
-### 🌐 Connect & Official Communities
+### 🛠️ Projects & Contributions
+
+- [AI-Chat-Vault](https://github.com/Emertels/AI-Chat-Vault) — Portable backup and local conversation recovery for 20+ AI platforms and assistants.
+- [Antigravity — Tradução PT-BR](https://github.com/Emertels/Antigravity-Traducao-PTBR) — Complete Brazilian Portuguese localization for Google Antigravity Desktop.
+- [ASUS Network Monitor](https://github.com/Emertels/ASUS-Network-Monitor) — Real-time network and thermal telemetry for ASUS routers on Windows and Android.
+- [Codex Router — Tradução PT-BR](https://github.com/Emertels/CodexRouter-Traducao-PTBR) — Translation and localization package for Codex Router Control Center in PT-BR.
+- [Cursor AI — Tradução PT-BR](https://github.com/Emertels/Cursor-Traducao-PTBR) — Deep localization of Cursor AI for Brazilian Portuguese.
+- [Devin AI — Tradução PT-BR](https://github.com/Emertels/Devin-Traducao-PTBR) — Complete Brazilian Portuguese localization for Devin Desktop.
+- [GPU Tweak III — Tradução PT-BR](https://github.com/Emertels/GPU-Tweak-III-Traducao-PTBR) — Brazilian Portuguese translation and automated installer for ASUS GPU Tweak III.
+- [ICSee Desktop Viewer](https://github.com/Emertels/ICSee-Desktop-Viewer) — Modern and portable desktop app to view and control ICSee and ONVIF cameras on Windows.
+- [Microsoft Photos Fix](https://github.com/Emertels/Microsoft-Photos-Fix) — Complete PowerShell and C# fix for instant launch and photo viewing in Windows Photos app.
+- [Nocturne Dock](https://github.com/Emertels/NocturneDock) — Portable, minimalist dark-themed dock for Windows with multi-dock support.
+- [PSBBN-Translator](https://github.com/Emertels/PSBBN-Translator) — Enterprise localization suite for the PSBBN Definitive Project (PlayStation 2) across 40 languages.
+- [Silent Hill 4: The Room — Tradução PT-BR](https://github.com/Emertels/Silent-Hill-4-The-Room-Traducao-PTBR) — Complete Brazilian Portuguese translation and patch for PC.
+- [Silent Hill: Homecoming — Tradução PT-BR](https://github.com/Emertels/Silent-Hill-Homecoming-Traducao-PTBR) — Complete translation and review for PC in Brazilian Portuguese.
+- [Suite-Emuladores](https://github.com/Emertels/Suite-Emuladores) — Intelligent PowerShell suite for automated updates and downloads of 56 emulators and frontends.
+- [Xbox 360 Controller Calibration Tool](https://github.com/Emertels/Xbox-360-Controller-Calibration-Tool) — Professional calibration utility for Xbox 360 controllers on Windows.
+- [ZCode — Tradução PT-BR](https://github.com/Emertels/ZCode-Traducao-PTBR) — Complete Brazilian Portuguese localization for ZCode Desktop.
+
+### 🌐 Connect with me & Official Communities
 
 <div align="left">
 
