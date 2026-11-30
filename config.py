@@ -11,7 +11,8 @@ try:
 except ImportError:
     winreg = None
 
-CONFIG_FILE = os.path.join(os.path.dirname(__file__), "config.json")
+BASE_DIR = os.path.dirname(sys.executable) if getattr(sys, "frozen", False) else os.path.dirname(os.path.abspath(__file__))
+CONFIG_FILE = os.path.join(BASE_DIR, "config.json")
 APP_REG_NAME = "ASUS_ROG_Thermal_Monitor"
 RUN_REG_PATH = r"Software\Microsoft\Windows\CurrentVersion\Run"
 
