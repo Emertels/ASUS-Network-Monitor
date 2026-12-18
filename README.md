@@ -39,7 +39,6 @@ Um monitor de rede e diagnóstico térmico em tempo real moderno, leve e portát
 6. [Instalação e Uso](#-instalação-e-uso)
 7. [Estrutura do Projeto](#-estrutura-do-projeto)
 8. [Aviso Legal](#-aviso-legal)
-9. [Licença](#-licença)
 10. [Sobre o Autor](#-sobre-o-autor)
 
 ---
@@ -181,11 +180,6 @@ Este aplicativo é um projeto independente de código aberto criado para a comun
 
 ---
 
-## 📄 Licença
-
-Distribuído sob a licença **MIT**. Consulte o arquivo [LICENSE](LICENSE) para mais informações.
-
----
 
 ## 👨‍💻 Sobre o Autor
 
@@ -196,7 +190,7 @@ Entusiasta de tecnologia, informática, jogos, manutenção de sistemas e tradu�
 ### 🛠️ Projetos & Contribuições
 
 - [AI-Chat-Vault](https://github.com/Emertels/AI-Chat-Vault) — Backup portátil e recuperação de conversas locais de 20+ ferramentas e assistentes de IA.
-- [Antigravity — Tradução PT-BR](https://github.com/Emertels/Antigravity-Traducao-PTBR) — Localização completa do Google Antigravity Desktop para Português do Brasil.
+- [Antigravity — Tradução PT-BR](https://github.com/Emertels/Antigravity-Traducao-PTBR) — Localização completa do Antigravity para Português do Brasil.
 - [ASUS Network Monitor](https://github.com/Emertels/ASUS-Network-Monitor) — Monitor de rede e diagnóstico térmico em tempo real para roteadores ASUS no Windows e Android.
 - [Codex Router — Tradução PT-BR](https://github.com/Emertels/CodexRouter-Traducao-PTBR) — Pacote de tradução e localização do Codex Router Control Center em PT-BR.
 - [Cursor AI — Tradução PT-BR](https://github.com/Emertels/Cursor-Traducao-PTBR) — Localização completa e profunda do Cursor AI para Português do Brasil.
