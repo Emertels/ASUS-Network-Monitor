@@ -44,6 +44,7 @@ class AsusRouterClient:
         self.lock_seconds = 0
         self.lock_until = 0.0
         self.auth_error = False
+        self._auth_retry_after = 0.0
         
         # Telemetry Cache
         self.boot_time = 0
@@ -55,6 +56,7 @@ class AsusRouterClient:
 
     def reset_state(self):
         self.auth_error = False
+        self._auth_retry_after = 0.0
         self.lock_seconds = 0
         self.lock_until = 0.0
         self.is_authenticated = False
@@ -63,6 +65,38 @@ class AsusRouterClient:
         self.prev_cpu_stats.clear()
         self._last_good_data.clear()
         self._consecutive_failures = 0
+
+    def _ssh_wifi_temps(self) -> dict:
+        """Stock Asuswrt has no HTTP endpoint for Wi-Fi radio temperatures (only Merlin does).
+        When SSH is enabled on the router (Administration > System > Enable SSH) read them with
+        `wl phy_tempsense`. Cached for 20 s and backs off for 5 min when SSH is off/refused."""
+        now = time.time()
+        cache = getattr(self, "_ssh_temp_cache", None)
+        if cache and now - cache[0] < 20:
+            return cache[1]
+        if now < getattr(self, "_ssh_retry_after", 0.0):
+            return cache[1] if cache else {}
+        temps = {}
+        try:
+            import paramiko
+            cli = paramiko.SSHClient()
+            cli.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+            cli.connect(self.ip, port=22, username=self.username, password=self.password,
+                        timeout=4, banner_timeout=4, auth_timeout=4,
+                        look_for_keys=False, allow_agent=False)
+            try:
+                cmd = 'for i in 0 1; do n=$(nvram get wl${i}_ifname); [ -n "$n" ] && echo "wl$i $(wl -i $n phy_tempsense 2>/dev/null)"; done'
+                _, out, _ = cli.exec_command(cmd, timeout=6)
+                text = out.read().decode("utf-8", "ignore")
+            finally:
+                cli.close()
+            for m in re.finditer(r"wl(\d)\s+(\d+)", text):
+                temps[int(m.group(1))] = round(int(m.group(2)) / 2.0 + 20.0, 1)
+            self._ssh_retry_after = 0.0 if temps else now + 300
+        except Exception:
+            self._ssh_retry_after = now + 300
+        self._ssh_temp_cache = (now, temps)
+        return temps
 
     def check_lock_status(self, force: bool = False) -> int:
         now = time.time()
@@ -100,8 +134,12 @@ class AsusRouterClient:
         return 0
 
     def login_web(self) -> bool:
-        if not self.username or not self.password or self.auth_error:
+        if not self.username or not self.password:
             return False
+        if self.auth_error:
+            if time.time() < getattr(self, "_auth_retry_after", 0.0):
+                return False
+            self.auth_error = False
 
         locked = self.check_lock_status()
         if locked > 0:
@@ -145,6 +183,7 @@ class AsusRouterClient:
                 err_code = int(err_match.group(1))
                 if err_code == 3:
                     self.auth_error = True
+                    self._auth_retry_after = time.time() + 65
                     return False
                 if err_code in (7, 10, 11):
                     self.check_lock_status(force=True)
@@ -291,6 +330,18 @@ class AsusRouterClient:
             except Exception:
                 if attempt < 2:
                     time.sleep(0.15 * (attempt + 1))
+
+        # 1b. Stock firmware: no Wi-Fi temps over HTTP -> optional SSH fallback (`wl phy_tempsense`)
+        if data.get("online") and data.get("cpu_temp") is not None \
+                and data.get("wifi_2g_temp") is None and data.get("wifi_5g_temp") is None:
+            try:
+                ssh_t = self._ssh_wifi_temps()
+                for idx, key in ((0, "wifi_2g_temp"), (1, "wifi_5g_temp")):
+                    if idx in ssh_t:
+                        data[key] = ssh_t[idx]
+                        data[key + "_str"] = f"{round(ssh_t[idx])} °C"
+            except Exception:
+                pass
 
         # 2. Fetch Real-time CPU Cores & Memory via /cpu_ram_status.asp (official Asuswrt endpoint)
         try:

@@ -2,9 +2,11 @@
 Configuration Manager for ASUS Router Thermal Monitor
 """
 
+import copy
 import json
 import os
 import sys
+import time
 
 try:
     import winreg
@@ -88,22 +90,88 @@ DEFAULT_CONFIG = {
     "widget_remember_pos": True
 }
 
+# Backup copy kept in %APPDATA% so credentials survive moving the portable .exe,
+# read-only folders or a corrupted config.json next to the executable.
+APPDATA_DIR = os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "ASUS Network Monitor")
+APPDATA_CONFIG_FILE = os.path.join(APPDATA_DIR, "config.json")
+
+
+def _log(msg: str) -> None:
+    try:
+        os.makedirs(APPDATA_DIR, exist_ok=True)
+        with open(os.path.join(APPDATA_DIR, "app.log"), "a", encoding="utf-8") as f:
+            f.write(f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] {msg}\n")
+    except Exception:
+        pass
+
+
+def _default_config() -> dict:
+    """Fresh defaults; the main router is the real default gateway instead of a fixed IP."""
+    cfg = copy.deepcopy(DEFAULT_CONFIG)
+    try:
+        gw = get_default_gateway()
+        if gw:
+            cfg["routers"] = [{
+                "ip": gw,
+                "role_key": "role_main",
+                "default_name_key": "default_name_main",
+                "custom_name": "",
+                "enabled": True,
+            }]
+    except Exception as e:
+        _log(f"default gateway detection failed: {e}")
+    return cfg
+
+
+def _read_config_file(path: str) -> dict:
+    with open(path, "r", encoding="utf-8-sig") as f:
+        data = json.load(f)
+    if not isinstance(data, dict):
+        raise ValueError("config root is not a JSON object")
+    return data
+
+
 def load_config() -> dict:
-    if os.path.exists(CONFIG_FILE):
+    candidates = [p for p in (CONFIG_FILE, APPDATA_CONFIG_FILE) if os.path.isfile(p)]
+    candidates.sort(key=lambda p: os.path.getmtime(p), reverse=True)  # newest wins
+    for path in candidates:
         try:
-            with open(CONFIG_FILE, "r", encoding="utf-8-sig") as f:
-                data = json.load(f)
-                return {**DEFAULT_CONFIG, **data}
-        except Exception:
-            pass
-    return DEFAULT_CONFIG.copy()
+            data = _read_config_file(path)
+            return {**copy.deepcopy(DEFAULT_CONFIG), **data}
+        except Exception as e:
+            _log(f"could not read {path}: {e}")
+            try:
+                os.replace(path, path + ".corrupt")  # keep it instead of silently losing it
+            except Exception:
+                pass
+    return _default_config()
+
+
+def _atomic_write(path: str, text: str) -> None:
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(text)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
+
 
 def save_config(config: dict) -> None:
     try:
-        with open(CONFIG_FILE, "w", encoding="utf-8") as f:
-            json.dump(config, f, indent=4, ensure_ascii=False)
+        text = json.dumps(config, indent=4, ensure_ascii=False, default=str)
     except Exception as e:
-        print(f"Error saving config: {e}")
+        _log(f"could not serialize config: {e}")
+        return
+    saved = False
+    for path in (CONFIG_FILE, APPDATA_CONFIG_FILE):
+        try:
+            _atomic_write(path, text)
+            saved = True
+        except Exception as e:
+            _log(f"could not write {path}: {e}")
+    if not saved:
+        _log("config was NOT saved anywhere")
 
 def clear_all_data() -> dict:
     """Completely wipes saved username, password, cached routers and session state, resetting to active gateway."""

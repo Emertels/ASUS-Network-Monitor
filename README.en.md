@@ -4,7 +4,7 @@
   <a href="README.md">🇧🇷 Português</a> | <b>🇺🇸 English</b>
 </p>
 
-[![Release](https://img.shields.io/badge/Release-v1.0.0-blue.svg)](https://github.com/Emertels/ASUS-Network-Monitor/releases)
+[![Release](https://img.shields.io/badge/Release-v1.1.0-blue.svg)](https://github.com/Emertels/ASUS-Network-Monitor/releases)
 [![Python Version](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![GUI Framework](https://img.shields.io/badge/GUI-PyQt6-green.svg)](https://riverbankcomputing.com/software/pyqt/)
 [![Android](https://img.shields.io/badge/Android-Kotlin%20%2F%20Compose-3DDC84.svg)](https://developer.android.com/jetpack/compose)
@@ -90,8 +90,16 @@ Sporting an aesthetic inspired by the **ROG (Republic of Gamers)** design langua
 | **ROG Rapture Series (GT-AC5300, GT-AX11000, GT-AXE16000, etc.)** | ✅ Supported | ✅ Supported | ✅ Supported | ✅ Supported |
 | **TUF Gaming Series (TUF-AX3000, TUF-AX5400, etc.)** | ✅ Supported | ✅ Supported | ✅ Supported | ✅ Supported |
 | **ZenWiFi Series (XT8, XD4, ET8, etc.)** | ✅ Supported | ✅ Supported | ✅ Supported | ✅ Supported |
-| **Stock Asuswrt Firmware** | ✅ Supported | ✅ Supported | ✅ Supported | ✅ Supported |
+| **Stock Asuswrt Firmware** | ✅ Supported (Wi-Fi needs SSH*) | ✅ Supported | ✅ Supported | ✅ Supported |
 | **Asuswrt-Merlin Firmware** | ✅ Supported (Advanced) | ✅ Supported | ✅ Supported | ✅ Supported |
+
+> **\*Note on Wi-Fi temperatures on stock Asuswrt firmware:** Stock ASUS firmware does not expose Wi-Fi radio temperatures (2.4 GHz / 5 GHz) over the web interface — only CPU temperature. **Asuswrt-Merlin** does not require SSH.
+>
+> **Quick guide to enable Wi-Fi temperatures on stock firmware (PC `.exe` version):**
+> 1. Open your ASUS router web panel in a browser.
+> 2. Go to **Administration** → **System**.
+> 3. Under **Enable SSH**, select **LAN only**.
+> 4. Save/Apply the settings. The app uses the same router username and password to read radio temperatures via `wl phy_tempsense`.
 
 ---
 
@@ -134,8 +142,8 @@ Both the Windows and Android applications are natively localized in **15 languag
 
 ### 📦 Standalone Portable Packages
 Visit the official [**Releases page**](https://github.com/Emertels/ASUS-Network-Monitor/releases) to download compiled binaries:
-- **Windows (PC):** Download `ASUS_Network_Monitor_v1.0.0_Portable.exe` (self-contained, no installation or Python required).
-- **Android (Smartphone/Tablet):** Download `ASUS_Network_Monitor_v1.0.0.apk` and install on your device.
+- **Windows (PC):** Download `ASUS_Network_Monitor_v1.1.0_Portable.exe` (self-contained, no installation or Python required).
+- **Android (Smartphone/Tablet):** Download `ASUS_Network_Monitor_v1.1.0.apk` and install on your device.
 
 ### 🐍 Running from Source (Python)
 For developers wishing to run from source or contribute:

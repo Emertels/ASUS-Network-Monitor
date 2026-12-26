@@ -13,18 +13,46 @@ import urllib.error
 # Windows flag to suppress any console window from popping up
 CREATE_NO_WINDOW = 0x08000000
 
-def get_default_gateway() -> str:
-    """Finds the default gateway IP instantly on Windows (< 1ms)."""
+def _local_ip_to_internet() -> str:
     try:
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         s.settimeout(0.1)
         s.connect(("8.8.8.8", 80))
-        local_ip = s.getsockname()[0]
+        ip = s.getsockname()[0]
         s.close()
+        return ip
+    except Exception:
+        return ""
+
+
+def get_default_gateway() -> str:
+    """Real default gateway from the Windows routing table (ignores VPN/virtual adapters when
+    possible); falls back to the <local subnet>.1 guess."""
+    local_ip = _local_ip_to_internet()
+    try:
+        out = subprocess.run(
+            ["route", "print", "-4", "0.0.0.0"],
+            capture_output=True, text=True, errors="ignore", timeout=3,
+            creationflags=CREATE_NO_WINDOW,
+        ).stdout
+        rows = []
+        for m in re.finditer(r"^\s*0\.0\.0\.0\s+0\.0\.0\.0\s+(\d+\.\d+\.\d+\.\d+)\s+(\d+\.\d+\.\d+\.\d+)\s+(\d+)", out, re.M):
+            gw, iface, metric = m.group(1), m.group(2), int(m.group(3))
+            if gw != "0.0.0.0":
+                rows.append((metric, gw, iface))
+        rows.sort()
+        # Prefer the interface the PC really uses to reach the internet, then the lowest metric
+        for metric, gw, iface in rows:
+            if local_ip and iface == local_ip:
+                return gw
+        if rows:
+            return rows[0][1]
+    except Exception:
+        pass
+    if local_ip:
         parts = local_ip.split(".")
         return f"{parts[0]}.{parts[1]}.{parts[2]}.1"
-    except Exception:
-        return "192.168.1.1"
+    return "192.168.1.1"
 
 def probe_asus_device(ip: str, port: int = 80, timeout: float = 0.8) -> dict | None:
     """Probes an IP to see if it is an ASUS router / AiMesh node."""

@@ -1,6 +1,6 @@
 """
 ASUS ROG Thermal Monitor - PyQt6 Desktop Dashboard & Floating HUD Widget
-Version: 1.0.0
+Version: 1.1.0
 Supports Asuswrt-Merlin and Official Stock ASUSWRT firmware.
 Multi-language support (10 languages) & Draggable/Pinnable Floating Widget.
 Includes Per-Router Connected Client Devices List (2.4G / 5G / 6G / LAN),
@@ -2469,11 +2469,20 @@ class FloatingMiniWidget(QWidget):
         self.main_layout.addWidget(self.bg_frame)
         self.row_widgets = {}
 
+    def _card_ip_masked(self, ip) -> bool:
+        """Effective mask state of one card: global flag OR its own per-IP flag."""
+        return bool(getattr(self, "ip_masked", False)) or (ip in set(self.config.get("widget_masked_ips", [])))
+
     def toggle_show_ip(self, ip: str = None, is_masked: bool = None):
         # Toggles masking on the widget (dots vs real IP).
         # Supports independent per-card toggle or global toggle
         if ip and is_masked is not None:
             masked_ips = set(self.config.get("widget_masked_ips", []))
+            if not is_masked and getattr(self, "ip_masked", False):
+                # Global mask was on: unmask only this card, keep the others masked
+                self.ip_masked = False
+                self.config["widget_ip_masked"] = False
+                masked_ips.update(self.row_widgets.keys())
             if is_masked:
                 masked_ips.add(ip)
             else:
@@ -2978,7 +2987,7 @@ class FloatingMiniWidget(QWidget):
                     show_ip=self.config.get("widget_show_ip", True),
                     temp_unit=self.temp_unit,
                     lang=self.lang,
-                    ip_masked=getattr(self, "ip_masked", False),
+                    ip_masked=self._card_ip_masked(ip),
                     show_usb=self.config.get("widget_show_usb", False),
                     show_individual_cores=self.config.get("widget_show_individual_cores", False),
                     show_telemetry_tooltips=self.config.get("widget_show_telemetry_tooltips", False)
@@ -3000,7 +3009,7 @@ class FloatingMiniWidget(QWidget):
                     show_ip=self.config.get("show_ip", True),
                     temp_unit=self.temp_unit,
                     lang=self.lang,
-                    ip_masked=getattr(self, "ip_masked", False),
+                    ip_masked=self._card_ip_masked(ip),
                     show_usb=self.config.get("show_usb", False),
                     show_individual_cores=self.config.get("widget_show_individual_cores", False),
                     show_telemetry_tooltips=self.config.get("widget_show_telemetry_tooltips", False)
@@ -4048,7 +4057,7 @@ class MainWindow(QMainWindow):
         self.config = load_config()
         self.lang = self.config.get("language", "pt_BR")
 
-        self.setWindowTitle("ASUS Network Monitor 1.0.0")
+        self.setWindowTitle("ASUS Network Monitor 1.1.0")
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.Window)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self._drag_pos = None
@@ -4805,6 +4814,12 @@ class MainWindow(QMainWindow):
             return
         self._pending_manual_refresh = False
         if manual:
+            for cli in self.clients.values():
+                if not getattr(cli, "is_authenticated", False):
+                    cli.auth_error = False
+                    cli._auth_retry_after = 0.0
+                    if getattr(cli, "lock_seconds", 0) <= 0:
+                        cli.lock_until = 0.0
             self.lbl_updated.setText(t("status_syncing", self.lang))
             if hasattr(self, "btn_refresh"):
                 self.btn_refresh.setEnabled(False)
@@ -5371,7 +5386,7 @@ class MainWindow(QMainWindow):
                 show_ip=self.config.get("show_ip", True),
                 temp_unit=self.temp_unit,
                 lang=self.lang,
-                ip_masked=getattr(self.floating_widget, "ip_masked", False),
+                ip_masked=self.floating_widget._card_ip_masked(card.current_ip),
                 show_usb=self.config.get("show_usb", False),
                 show_individual_cores=self.config.get("widget_show_individual_cores", False),
                 show_telemetry_tooltips=self.config.get("widget_show_telemetry_tooltips", False)
@@ -5418,7 +5433,7 @@ if __name__ == "__main__":
     if mutex and last_err == ERROR_ALREADY_EXISTS:
         # Another instance is already running! Bring existing window to front and terminate duplicate
         user32 = ctypes.windll.user32
-        hwnd = user32.FindWindowW(None, "ASUS Network Monitor 1.0.0")
+        hwnd = user32.FindWindowW(None, "ASUS Network Monitor 1.1.0")
         if hwnd:
             user32.ShowWindow(hwnd, 9)  # SW_RESTORE
             user32.SetForegroundWindow(hwnd)
